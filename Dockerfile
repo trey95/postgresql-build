@@ -1,5 +1,19 @@
-FROM tensorchord/vchord-scratch:pg18-v1.1.1 AS vchord_scratch
-FROM postgres:18-trixie
-RUN apt-get update && apt-get install -y postgresql-18-pgvector && rm -rf /var/lib/apt/lists/*
-COPY --from=vchord_scratch / /
-CMD ["postgres", "-c", "shared_preload_libraries=vchord,vector"]
+FROM postgres:19-trixie
+
+ARG TARGETARCH
+ARG VCHORD_VERSION=1.5.0
+
+# PG_MAJOR ist im offiziellen postgres-Image bereits als ENV gesetzt
+RUN set -eux; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends ca-certificates curl "postgresql-${PG_MAJOR}-pgvector"; \
+    cd /tmp; \
+    deb="postgresql-${PG_MAJOR}-vchord_${VCHORD_VERSION}-1_${TARGETARCH}.deb"; \
+    url="https://github.com/pgsty/vchord/releases/download/${VCHORD_VERSION}"; \
+    curl -fsSLO "${url}/${deb}"; \
+    curl -fsSLO "${url}/${deb}.sha256"; \
+    sha256sum -c "${deb}.sha256"; \
+    apt-get install -y "./${deb}"; \
+    rm -rf /tmp/*.deb* /var/lib/apt/lists/*
+
+CMD ["postgres", "-c", "shared_preload_libraries=vchord"]
