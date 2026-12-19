@@ -1,14 +1,16 @@
-build #2 
-for immich =< v 3.2.2
-postgresql:18 
-vectorchord 1.1.1+ 
-pgvector 0.8.5 
+# postgresql-build
 
-build #4 
-for immich => v4 
-postgresql:18
-vectorchord 1.5.0 
-pgvector 1.0.0
+personal postgresql container builds with vchord and pgvector for a shared homelab database (immich, nextcloud, paperless-ngx, etc).
 
-immich v5 need postgresql v19
-waiting for nextcloud and paperless
+## builds
+
+| build | target            | postgresql | vectorchord | pgvector |
+| :---- | :---------------- | :--------- | :---------- | :------- |
+| #2    | immich <= v3.4.3  | 18         | 1.1.1+      | 0.8.5    |
+| #4    | immich >= v4      | 18         | 1.5.0       | 1.0.0    |
+
+## notes
+
+- shared db constraint: keeping the main instance on postgresql 18 so nextcloud and paperless-ngx stay compatible.
+- immich v5 will require postgresql 19. waiting for nextcloud and paperless-ngx to support it (or splitting immich into its own db container).
+- extensions preload: shared_preload_libraries=vchord,vector
