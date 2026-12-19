@@ -1,4 +1,5 @@
-FROM postgres:19-trixie
+ARG PG_VERSION=18
+FROM postgres:${PG_VERSION}-trixie
 
 ARG TARGETARCH
 ARG VCHORD_VERSION=1.5.0
